@@ -1,0 +1,34 @@
+NEXATECH SOLUTIONS
+HR LEAVE POLICY
+
+Policy ID: HR-001
+Version: 1.0
+Department: Human Resources
+
+1. Annual Leave
+
+Full-time employees are entitled to 18 days of paid annual leave per calendar year. Employees must submit planned leave requests at least 3 working days in advance through the HR portal.
+
+2. Sick Leave
+
+Employees are entitled to 10 days of paid sick leave per calendar year. A medical certificate is required for sick leave exceeding 3 consecutive working days.
+
+3. Casual Leave
+
+Employees receive 6 days of casual leave per calendar year, subject to manager approval.
+
+4. Leave Carry Forward
+
+A maximum of 5 unused annual leave days may be carried forward to the next calendar year. Unused sick and casual leave cannot be carried forward.
+
+5. Leave Approval
+
+All planned leave requests require approval from the employee's reporting manager. Emergency leave must be communicated to the manager as soon as possible.
+
+6. Leave Balance
+
+Employees can check their individual leave balance through the HR portal or the authorized DeskPilot AI helpdesk.
+
+7. Unpaid Leave
+
+Employees who have exhausted their available leave balance may request unpaid leave, subject to HR and manager approval.

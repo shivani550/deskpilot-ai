@@ -1,0 +1,37 @@
+NEXATECH SOLUTIONS
+IT HELPDESK AND SUPPORT POLICY
+
+Policy ID: IT-004
+Version: 1.0
+Department: Information Technology
+
+1. Support Hours
+
+The IT helpdesk operates Monday to Friday, from 9:00 AM to 7:00 PM.
+
+2. Ticket Creation
+
+Employees can raise support tickets through the IT portal or DeskPilot AI. Tickets must include an issue description and relevant category.
+
+3. Priority Levels and Initial Response Targets
+
+Critical: 1 hour.
+High: 4 working hours.
+Medium: 8 working hours.
+Low: 24 working hours.
+
+4. Critical Incidents
+
+Company-wide system outages and suspected security breaches are classified as critical incidents.
+
+5. Ticket Tracking
+
+Employees can track their support requests using their assigned ticket ID.
+
+6. Data Privacy
+
+IT support personnel must not request employee passwords, one-time passwords or personal banking credentials.
+
+7. Escalation
+
+Unresolved issues may be escalated to the IT support manager.

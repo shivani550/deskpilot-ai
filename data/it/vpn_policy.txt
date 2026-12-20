@@ -1,0 +1,30 @@
+NEXATECH SOLUTIONS
+VPN AND REMOTE ACCESS POLICY
+
+Policy ID: IT-002
+Version: 1.0
+Department: Information Technology
+
+1. VPN Access
+
+Employees must connect to the company VPN when accessing internal company resources from outside the office network.
+
+2. Eligibility
+
+VPN access is available to authorized employees with manager approval.
+
+3. Device Requirements
+
+VPN connections are permitted only from company-approved devices with updated security software.
+
+4. Authentication
+
+Employees must use their official company credentials and multi-factor authentication to connect.
+
+5. Connection Troubleshooting
+
+If the VPN connection fails, employees should check their internet connection, restart the VPN application and verify their authentication credentials.
+
+6. VPN Support
+
+Unresolved VPN issues should be reported to the IT helpdesk through a support ticket.

@@ -1,0 +1,30 @@
+NEXATECH SOLUTIONS
+IT HARDWARE AND ASSET POLICY
+
+Policy ID: IT-003
+Version: 1.0
+Department: Information Technology
+
+1. Equipment Allocation
+
+Full-time employees receive a company laptop, charger and required work accessories during onboarding.
+
+2. Hardware Replacement
+
+Company laptops are eligible for standard replacement after 3 years, subject to IT assessment.
+
+3. Damaged Equipment
+
+Employees must report damaged equipment to the IT helpdesk within 24 hours of discovering the damage.
+
+4. Lost or Stolen Equipment
+
+Lost or stolen company devices must be reported immediately to IT security and the reporting manager.
+
+5. Software Installation
+
+Employees must obtain IT approval before installing unauthorized software on company devices.
+
+6. Asset Return
+
+All company equipment must be returned during the employee's exit process.
