@@ -1,0 +1,22 @@
+# Virtual environment
+.venv/
+
+# Secrets and credentials
+.env
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Vector database
+vector_store/
+
+# Testing cache
+.pytest_cache/
+
+# IDE settings
+.vscode/
+
+# Generated audio files
+*.wav
+*.mp3
