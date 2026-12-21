@@ -54,3 +54,4 @@ def employee_it_assets(employee_id: str) -> dict:
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
+    
