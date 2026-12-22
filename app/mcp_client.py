@@ -1,87 +1,88 @@
 import asyncio
 import sys
+import json
+import os
 
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from dotenv import load_dotenv
 
+load_dotenv()
 
-async def main():
+# Only these tools are permitted
+ALLOWED_TOOLS = {
+    "employee_leave_balance",
+    "employee_department",
+    "employee_it_assets"
+}
 
-    # Locate our MCP server file
+async def call_mcp_tool(tool_name: str, employee_id: str):
+
+    # Reject unsupported tools
+    if tool_name not in ALLOWED_TOOLS:
+        return {"error": "Unsupported MCP tool"}
+
+    # Locate the MCP server
     server_path = Path(__file__).with_name("mcp_server.py")
 
-    # Configure how the server should start
+    # Configure the server process
     server_params = StdioServerParameters(
         command=sys.executable,
-        args=[str(server_path)]
+        args=[str(server_path)],
+        env={
+            "AUTHENTICATED_EMPLOYEE_ID": employee_id,
+            "DB_HOST": os.environ["DB_HOST"],
+            "DB_PORT": os.environ["DB_PORT"],
+            "DB_NAME": os.environ["DB_NAME"],
+            "DB_USER": os.environ["DB_USER"],
+            "DB_PASSWORD": os.environ["DB_PASSWORD"]
+        }
     )
 
-    # Establish communication with the server
+    # Establish communication
     async with stdio_client(server_params) as (read, write):
 
         async with ClientSession(read, write) as session:
 
-            # Initialize MCP connection
+            # Initialize the MCP connection
             await session.initialize()
 
-            # Discover available tools
-            tools = await session.list_tools()
-
-            print("Available MCP tools:")
-
-            for tool in tools.tools:
-                print(tool.name)
-                print(tool.description)
-                print(tool.inputSchema)
-            
-            print("\nCalling Leave Balance Tool:")
-
+            # Dynamically call the selected tool
             result = await session.call_tool(
-                "employee_leave_balance",
-                arguments={"employee_id": "E102"}
+                tool_name,
+                arguments={"employee_id": employee_id}
             )
 
-            print(result.content[0].text)
+            # Handle MCP execution errors
+            if result.isError:
+                return {"error": "MCP tool execution failed"}
 
-            print("\nCalling Department Tool:")
+            # Convert JSON response into Python dictionary
+            for content in result.content:
+                if content.type == "text":
+                    try:
+                        data = json.loads(content.text)
 
-            result = await session.call_tool(
-                "employee_department",
-                arguments={"employee_id": "E103"}
-            )
+                        if isinstance(data, dict):
+                            return data
 
-            print(result.content[0].text)
+                    except json.JSONDecodeError:
+                        continue
+
+            return {"error": "Invalid MCP response"}
 
 
-            print("\nCalling IT Assets Tool:")
+# Independent testing
+async def main():
 
-            result = await session.call_tool(
-                "employee_it_assets",
-                arguments={"employee_id": "E101"}
-            )
+    for tool_name in ALLOWED_TOOLS:
 
-            print(result.content[0].text)
+        result = await call_mcp_tool(tool_name, "E102")
 
-            # Test authorized leave balance
-            result = await session.call_tool(
-                "employee_leave_balance",
-                arguments={"employee_id": "E102"}
-            )
-            print(result.content[0].text)
+        print("\nTool:", tool_name)
+        print("Result:", result)
 
-            # Test authorized department
-            result = await session.call_tool(
-                "employee_department",
-                arguments={"employee_id": "E102"}
-            )
-            print(result.content[0].text)
 
-            # Test authorized IT assets
-            result = await session.call_tool(
-                "employee_it_assets",
-                arguments={"employee_id": "E102"}
-            )
-            print(result.content[0].text)
 if __name__ == "__main__":
     asyncio.run(main())

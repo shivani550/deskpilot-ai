@@ -21,3 +21,14 @@ CREATE TABLE IF NOT EXISTS it_assets (
     asset_type VARCHAR(50) NOT NULL,
     asset_name VARCHAR(100) NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS employee_accounts (
+    employee_id VARCHAR(10) PRIMARY KEY
+        REFERENCES employees(employee_id),
+
+    email VARCHAR(255) UNIQUE NOT NULL,
+
+    password_hash TEXT NOT NULL,
+
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
