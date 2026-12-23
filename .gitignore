@@ -20,3 +20,10 @@ vector_store/
 # Generated audio files
 *.wav
 *.mp3
+models/
+outputs/
+recordings/
+*.wav
+*.m4a
+*.mp3
+*.onnx

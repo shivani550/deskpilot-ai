@@ -8,14 +8,23 @@ import asyncio
 import re
 from authentication import authenticate_employee
 from getpass import getpass
-
+from guardrails import validate_input, redact_pii
 from mcp_client import call_mcp_tool, ALLOWED_TOOLS
 class AgentState(TypedDict):
+
     question: str
     route: str
     answer: str
     employee_id: str
 
+    # Input guardrails
+    allowed: bool
+    block_reason: str
+
+    # PII protection
+    sanitized_question: str
+    pii_detected: bool
+    pii_types: list[str]
 ROUTER_PROMPT = """
 You are a query classification component for DeskPilot AI,
 an internal HR and IT helpdesk assistant.
@@ -52,7 +61,7 @@ ROUTER_TEMPLATE = ChatPromptTemplate.from_messages([
 def router_node(state: AgentState):
 
     # Read the question from the shared state
-    question = state["question"]
+    question = state["sanitized_question"]
 
     # Reuse our cached Gemini model
     llm = get_llm()
@@ -110,54 +119,60 @@ def fallback_node(state: AgentState):
     }
 
 def rag_node(state: AgentState):
+    # Use sanitized question for retrieval
+    # and LLM answer generation
+    question = state["sanitized_question"]
 
-    # Extract the question from the shared state
-    question = state["question"]
-
-    # Call our existing RAG pipeline
     answer = generate_answer(question)
 
-    # Update the answer field
     return {"answer": answer}
 
 def mcp_node(state: AgentState):
 
+    # Original question for internal security checks
     question = state["question"]
 
-    # Identity supplied by the application
+    # Sanitized question for LLM tool selection
+    sanitized_question = state["sanitized_question"]
+
+    # Trusted identity from successful login
     employee_id = state["employee_id"]
 
-    # Find explicitly mentioned employee IDs
+    # Detect explicitly requested employee IDs
     requested_ids = re.findall(
         r"\bE[0-9]{3}\b",
         question.upper()
     )
 
-    # Reject requests for another employee
+    # Prevent cross-employee access
     if any(
         requested_id != employee_id
         for requested_id in requested_ids
     ):
         return {
-            "answer": "Access denied. You can only access your own data."
+            "answer": (
+                "Access denied. You can only "
+                "access your own data."
+            )
         }
 
-    # Select the appropriate MCP tool
-    tool_name = select_mcp_tool(question)
+    # Send only sanitized question to Gemini
+    tool_name = select_mcp_tool(sanitized_question)
 
     if tool_name == "unsupported":
         return {
-            "answer": "This employee information is not supported."
+            "answer": (
+                "This employee information "
+                "is not supported."
+            )
         }
 
     try:
 
-        # Execute the asynchronous MCP client
         data = asyncio.run(
             call_mcp_tool(tool_name, employee_id)
         )
 
-        # Convert the database result into an answer
         answer = format_mcp_answer(tool_name, data)
 
         return {"answer": answer}
@@ -165,7 +180,9 @@ def mcp_node(state: AgentState):
     except Exception:
 
         return {
-            "answer": "Unable to retrieve employee information."
+            "answer": (
+                "Unable to retrieve employee information."
+            )
         }
 
 TOOL_SELECTION_PROMPT = ChatPromptTemplate.from_messages([
@@ -262,21 +279,99 @@ def format_mcp_answer(tool_name, data):
 
     return "Information is not available."
 
+def guardrail_node(state: AgentState):
 
-# Initialize graph with our state schema
+    # Retrieve the user's question
+    question = state["question"]
+
+    # Run input security checks
+    result = validate_input(question)
+
+    # Update the graph state
+    return {
+        "allowed": result["allowed"],
+        "block_reason": result["reason"] or ""
+    }
+
+def decide_guardrail(state: AgentState):
+
+    if state["allowed"]:
+        return "pii"
+
+    return "blocked"
+
+def blocked_node(state: AgentState):
+
+    reason = state["block_reason"]
+
+    if reason == "empty_input":
+
+        answer = "Please enter a valid question."
+
+    elif reason == "input_too_long":
+
+        answer = "Your question is too long. Please shorten it."
+
+    else:
+
+        answer = (
+            "Your request could not be processed "
+            "because it violates our security guidelines. "
+            "Please ask a valid HR or IT-related question."
+        )
+
+    return {
+        "answer": answer,
+        "route": "blocked"
+    }
+
+
+def pii_node(state: AgentState):
+
+    # Retrieve original question
+    question = state["question"]
+
+    # Detect and redact PII
+    result = redact_pii(question)
+
+    # Update graph state
+    return {
+        "sanitized_question": result["sanitized_question"],
+        "pii_detected": result["pii_detected"],
+        "pii_types": result["detected_types"]
+    }
+
 builder = StateGraph(AgentState)
 
-# Register all five nodes
+# Security nodes
+builder.add_node("guardrail", guardrail_node)
+builder.add_node("blocked", blocked_node)
+builder.add_node("pii", pii_node)
+
+# Existing agent nodes
 builder.add_node("router", router_node)
 builder.add_node("rag", rag_node)
 builder.add_node("mcp", mcp_node)
 builder.add_node("clarify", clarify_node)
 builder.add_node("fallback", fallback_node)
 
-# Every request initially goes to the router
-builder.add_edge(START, "router")
+# Entry point
+builder.add_edge(START, "guardrail")
 
-# Select the next node based on classification
+# Input security decision
+builder.add_conditional_edges(
+    "guardrail",
+    decide_guardrail,
+    {
+        "pii": "pii",
+        "blocked": "blocked"
+    }
+)
+
+# Redaction must happen before routing
+builder.add_edge("pii", "router")
+
+# Intelligent routing
 builder.add_conditional_edges(
     "router",
     decide_route,
@@ -288,13 +383,13 @@ builder.add_conditional_edges(
     }
 )
 
-# End execution after the selected node responds
+# Terminal nodes
+builder.add_edge("blocked", END)
 builder.add_edge("rag", END)
 builder.add_edge("mcp", END)
 builder.add_edge("clarify", END)
 builder.add_edge("fallback", END)
 
-# Compile the workflow into an executable graph
 graph = builder.compile()
 
 if __name__ == "__main__":
@@ -335,15 +430,40 @@ if __name__ == "__main__":
         if not question:
             continue
 
-        # Use verified employee identity
         initial_state = {
             "question": question,
             "route": "",
             "answer": "",
-            "employee_id": authenticated_employee_id
-        }
+            "employee_id": authenticated_employee_id,
 
+            "allowed": False,
+            "block_reason": "",
+
+            "sanitized_question": "",
+            "pii_detected": False,
+            "pii_types": []
+        }
         result = graph.invoke(initial_state)
 
         print("\nRoute:", result["route"])
-        print("DeskPilot AI:", result["answer"], "\n")
+
+        print(
+            "PII detected:",
+            result.get("pii_detected", False)
+        )
+
+        print(
+            "PII types:",
+            result.get("pii_types", [])
+        )
+
+        print(
+            "Sanitized question:",
+            result.get("sanitized_question", "")
+        )
+
+        print(
+            "DeskPilot AI:",
+            result["answer"],
+            "\n"
+        )
