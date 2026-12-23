@@ -1,4 +1,4 @@
-
+﻿
 # DeskPilot AI
 
 An intelligent, voice-enabled HR and IT employee helpdesk powered by agentic AI, Retrieval-Augmented Generation (RAG), Model Context Protocol (MCP), and security guardrails.
@@ -529,53 +529,53 @@ Additional test documentation is available in the `tests/` directory.
 
 ```text
 deskpilot-ai/
-├── app/
-│   ├── agent.py
-│   ├── authentication.py
-│   ├── authorization.py
-│   ├── create_account.py
-│   ├── database.py
-│   ├── document_loader.py
-│   ├── embeddings.py
-│   ├── employee_queries.py
-│   ├── guardrails.py
-│   ├── icons.py
-│   ├── initialize.py
-│   ├── logo.svg
-│   ├── mcp_client.py
-│   ├── mcp_server.py
-│   ├── mcp_test.py
-│   ├── rag.py
-│   ├── retriever.py
-│   ├── seed_accounts.py
-│   ├── speech_to_text.py
-│   ├── styles.css
-│   ├── test_config.py
-│   ├── test_db_permissions.py
-│   ├── test_llm.py
-│   ├── text_splitter.py
-│   ├── text_to_speech.py
-│   ├── vector_store.py
-│   └── web_app.py
-├── data/
-│   ├── hr/
-│   └── it/
-├── sql/
-│   ├── roles.sql
-│   ├── schema.sql
-│   └── seed.sql
-├── tests/
-│   ├── agent_test_results.md
-│   └── rag_test_results.md
-├── .streamlit/
-│   └── config.toml
-├── .dockerignore
-├── .env.example
-├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-└── README.md
+â”œâ”€â”€ app/
+â”‚   â”œâ”€â”€ agent.py
+â”‚   â”œâ”€â”€ authentication.py
+â”‚   â”œâ”€â”€ authorization.py
+â”‚   â”œâ”€â”€ create_account.py
+â”‚   â”œâ”€â”€ database.py
+â”‚   â”œâ”€â”€ document_loader.py
+â”‚   â”œâ”€â”€ embeddings.py
+â”‚   â”œâ”€â”€ employee_queries.py
+â”‚   â”œâ”€â”€ guardrails.py
+â”‚   â”œâ”€â”€ icons.py
+â”‚   â”œâ”€â”€ initialize.py
+â”‚   â”œâ”€â”€ logo.svg
+â”‚   â”œâ”€â”€ mcp_client.py
+â”‚   â”œâ”€â”€ mcp_server.py
+â”‚   â”œâ”€â”€ mcp_test.py
+â”‚   â”œâ”€â”€ rag.py
+â”‚   â”œâ”€â”€ retriever.py
+â”‚   â”œâ”€â”€ seed_accounts.py
+â”‚   â”œâ”€â”€ speech_to_text.py
+â”‚   â”œâ”€â”€ styles.css
+â”‚   â”œâ”€â”€ test_config.py
+â”‚   â”œâ”€â”€ test_db_permissions.py
+â”‚   â”œâ”€â”€ test_llm.py
+â”‚   â”œâ”€â”€ text_splitter.py
+â”‚   â”œâ”€â”€ text_to_speech.py
+â”‚   â”œâ”€â”€ vector_store.py
+â”‚   â””â”€â”€ web_app.py
+â”œâ”€â”€ data/
+â”‚   â”œâ”€â”€ hr/
+â”‚   â””â”€â”€ it/
+â”œâ”€â”€ sql/
+â”‚   â”œâ”€â”€ roles.sql
+â”‚   â”œâ”€â”€ schema.sql
+â”‚   â””â”€â”€ seed.sql
+â”œâ”€â”€ tests/
+â”‚   â”œâ”€â”€ agent_test_results.md
+â”‚   â””â”€â”€ rag_test_results.md
+â”œâ”€â”€ .streamlit/
+â”‚   â””â”€â”€ config.toml
+â”œâ”€â”€ .dockerignore
+â”œâ”€â”€ .env.example
+â”œâ”€â”€ .gitignore
+â”œâ”€â”€ Dockerfile
+â”œâ”€â”€ docker-compose.yml
+â”œâ”€â”€ requirements.txt
+â””â”€â”€ README.md
 ```
 
 ## Engineering Challenges
@@ -635,3 +635,4 @@ Loom demonstration: Coming soon.
 GitHub: https://github.com/shivani550
 
 Developed as an AI agent engineering project demonstrating agent orchestration, secure tool integration, retrieval-augmented generation, conversational AI, local speech processing and reproducible deployment.
+
