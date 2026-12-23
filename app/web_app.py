@@ -53,6 +53,7 @@ SHORTCUTS = [
 ROUTE_LABELS = {
     "rag": "Company policy",
     "mcp": "Employee record",
+    "hybrid": "Company policy + employee record",
     "blocked": "Security check",
     "clarify": "Clarification",
     "fallback": "Helpdesk guidance",
