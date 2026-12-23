@@ -1,0 +1,110 @@
+services:
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: deskpilot
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./sql/roles.sql:/docker-entrypoint-initdb.d/03-roles.sql:ro
+
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d deskpilot -h 127.0.0.1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  seed:
+    image: deskpilot-ai:local
+
+    build:
+      context: .
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: deskpilot
+      DB_ADMIN_USER: postgres
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD}
+
+    command: [ "python", "app/seed_accounts.py" ]
+
+    healthcheck:
+      disable: true
+
+    restart: "no"
+
+  initialize:
+    image: deskpilot-ai:local
+
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+    environment:
+      HF_HOME: /cache/huggingface
+
+    volumes:
+      - vector_data:/workspace/vector_store
+      - voice_models:/workspace/models
+      - huggingface_cache:/cache/huggingface
+
+    command: [ "python", "app/initialize.py" ]
+
+    healthcheck:
+      disable: true
+
+    restart: "no"
+
+  app:
+    image: deskpilot-ai:local
+    restart: unless-stopped
+
+    depends_on:
+      db:
+        condition: service_healthy
+      initialize:
+        condition: service_completed_successfully
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    environment:
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:?Set GOOGLE_API_KEY}
+
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: deskpilot
+
+      DB_USER: deskpilot_reader
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+
+      AUTH_DB_USER: deskpilot_auth
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD}
+
+      HF_HOME: /cache/huggingface
+
+    volumes:
+      - vector_data:/workspace/vector_store
+      - voice_models:/workspace/models
+      - huggingface_cache:/cache/huggingface
+
+volumes:
+  postgres_data:
+  vector_data:
+  voice_models:
+  huggingface_cache:
