@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DeskPilot Forward logo">
+  <defs>
+    <linearGradient id="forward-surface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9A80F5"/>
+      <stop offset="1" stop-color="#6841C4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#forward-surface)"/>
+  <path d="M17 15h12c9.6 0 16 5 18 12h-10c-1.7-2.5-4.4-3.8-8.2-3.8h-4v17.6h4c3.9 0 6.6-1.4 8.4-4H47C44.9 44.2 38.5 49 29 49H17z" fill="#FFFFFF"/>
+  <path d="M31 29h14l-5-5 4.5-4.5L57 32 44.5 44.5 40 40l5-5H31z" fill="#B7F7DC"/>
+</svg>
